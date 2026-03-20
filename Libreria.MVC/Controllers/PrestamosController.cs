@@ -2,6 +2,7 @@
 using Libreria.Modelos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Libreria.MVC.Controllers
 {
@@ -17,68 +18,113 @@ namespace Libreria.MVC.Controllers
         // GET: PrestamosController/Details/5
         public ActionResult Details(int id)
         {
-            return View();
+            var prestamo = Crud<Prestamo>.GetById(id);
+            if (prestamo == null)
+            {
+                return NotFound();
+            }
+            return View(prestamo);
+        }
+
+        private List<SelectListItem> GetLibros()
+        {
+            var libros = Crud<Libro>.GetAll();
+            return libros.Select(l => new SelectListItem
+            {
+                Value = l.Id.ToString(),
+                Text = l.Titulo_Libro
+            }).ToList();
+        }
+
+        private List<SelectListItem> GetClientes()
+        {
+            var clientes = Crud<Cliente>.GetAll();
+            return clientes.Select(c => new SelectListItem
+            {
+                Value = c.Id.ToString(),
+                Text = $"{c.Nombre_Cliente} {c.Apellido_Cliente}"
+            }).ToList();
         }
 
         // GET: PrestamosController/Create
         public ActionResult Create()
         {
+            ViewBag.Libros = GetLibros();
+            ViewBag.Clientes = GetClientes();
             return View();
         }
 
         // POST: PrestamosController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        public ActionResult Create(Prestamo prestamo)
         {
             try
             {
+                Crud < Prestamo >.Create(prestamo);
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            catch (Exception ex) 
             {
-                return View();
+                ModelState.AddModelError("",ex.Message);
+                return View(prestamo);
             }
         }
 
         // GET: PrestamosController/Edit/5
         public ActionResult Edit(int id)
         {
-            return View();
+            var prestamo = Crud<Prestamo>.GetById(id);
+            ViewBag.Libros = GetLibros();
+            ViewBag.Clientes = GetClientes();
+            if (prestamo == null)
+            {
+                return NotFound();
+            }
+            return View(prestamo);
         }
 
         // POST: PrestamosController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        public ActionResult Edit(int id, Prestamo prestamo)
         {
             try
             {
+                Crud<Prestamo>.Update(id, prestamo);
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            catch (Exception ex) 
             {
-                return View();
+                ModelState.AddModelError("", ex.Message);
+                return View(prestamo);
             }
         }
 
         // GET: PrestamosController/Delete/5
         public ActionResult Delete(int id)
         {
-            return View();
+            var prestamo = Crud<Prestamo>.GetById(id);
+            if (prestamo == null)
+            {
+                return NotFound();
+            }
+            return View(prestamo);
         }
 
         // POST: PrestamosController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
+        public ActionResult Delete(int id, Prestamo prestamo)
         {
             try
             {
+                Crud<Prestamo>.Delete(id);
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            catch (Exception ex) 
             {
+                ModelState.AddModelError("", ex.Message);
                 return View();
             }
         }
